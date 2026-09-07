@@ -11,6 +11,8 @@
 | `realsense_manager_msgs` | Manager 使用的消息与服务接口 |
 | `realsense_manager` | Python Manager 节点、YAML 存储和 launch 文件 |
 
+**注意：运行本功能包前，ROS 2 环境必须能够通过 ament 索引找到已安装的 `realsense2_camera` 包（通常需要先 source 对应工作空间的 `install/setup.bash`）。**
+
 ## 功能概览
 
 - 使用一个 YAML 文件管理全部相机 alias。
