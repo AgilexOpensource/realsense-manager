@@ -6,6 +6,7 @@ from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument, LogInfo, OpaqueFunction
 from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import LifecycleNode, Node
+from realsense_manager.package_info import installed_package_version
 
 
 def launch_setup(context):
@@ -19,8 +20,12 @@ def launch_setup(context):
         'realsense_lifecycle_manager_node' if use_lifecycle
         else 'realsense_manager_node'
     )
+    manager_version = installed_package_version('realsense_manager')
+    msgs_version = installed_package_version('realsense_manager_msgs')
     return [
-        LogInfo(msg=f'Starting RealSense manager (lifecycle={use_lifecycle})'),
+        LogInfo(msg=(
+            f'Starting RealSense manager v{manager_version} '
+            f'(realsense_manager_msgs v{msgs_version}, lifecycle={use_lifecycle})')),
         action_type(
             package='realsense_manager',
             executable=executable,

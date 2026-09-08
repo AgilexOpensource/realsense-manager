@@ -12,6 +12,7 @@ from launch.actions import (
 )
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import LaunchConfiguration
+from realsense_manager.package_info import installed_package_version
 
 
 def load_config(path):
@@ -60,7 +61,11 @@ def launch_setup(context):
     valid_parameter_names = {
         parameter['name'] for parameter in rs_launch.configurable_parameters
     }
-    actions = [LogInfo(msg=f'Loading managed cameras from {config_path}')]
+    manager_version = installed_package_version('realsense_manager')
+    actions = [LogInfo(
+        msg=(
+            f'RealSense Manager v{manager_version}: '
+            f'loading managed cameras from {config_path}'))]
     for alias, camera in load_config(config_path).items():
         if not camera.get('enabled', True):
             actions.append(LogInfo(msg=f'Skipping disabled camera alias: {alias}'))
