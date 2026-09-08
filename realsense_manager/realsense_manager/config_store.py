@@ -11,8 +11,7 @@ import yaml
 
 ALIAS_PATTERN = re.compile(r'^[A-Za-z][A-Za-z0-9_]*$')
 CAMERA_NAME_PATTERN = re.compile(r'^[A-Za-z_][A-Za-z0-9_]*$')
-CURRENT_SCHEMA_VERSION = 2
-MANAGED_PARAMETER_NAMES = ('serial_no', 'camera_name', 'camera_namespace')
+CURRENT_SCHEMA_VERSION = 1
 
 
 class ConfigError(RuntimeError):
@@ -47,8 +46,8 @@ class ConfigStore:
 
         if not isinstance(data, dict):
             raise ConfigError('Configuration root must be a mapping')
-        schema_version = data.get('schema_version', 1)
-        if schema_version not in (1, CURRENT_SCHEMA_VERSION):
+        schema_version = data.get('schema_version', CURRENT_SCHEMA_VERSION)
+        if schema_version != CURRENT_SCHEMA_VERSION:
             raise ConfigError('Unsupported schema_version')
         cameras = data.setdefault('cameras', {})
         if not isinstance(cameras, dict):
@@ -59,9 +58,6 @@ class ConfigStore:
             parameters = camera.setdefault('parameters', {})
             if not isinstance(parameters, dict):
                 raise ConfigError(f'Camera parameters must be a mapping: {alias}')
-            for name in MANAGED_PARAMETER_NAMES:
-                if name in camera:
-                    parameters.setdefault(name, camera.pop(name))
             parameters.setdefault('serial_no', None)
             parameters.setdefault('camera_name', f'camera_{alias}')
             parameters.setdefault('camera_namespace', '')

@@ -14,6 +14,7 @@ def test_alias_binding_and_parameters(tmp_path):
         'front', {'enable_depth': True, 'depth_module.depth_profile': '640x480x30'}) == 4
 
     camera = store.snapshot()['cameras']['front']
+    assert store.snapshot()['schema_version'] == 1
     assert camera['parameters']['serial_no'] == '1234'
     assert camera['expected_usb_path'] == '2-3.2'
     assert camera['parameters']['enable_depth'] is True
@@ -34,28 +35,16 @@ def test_serial_number_may_only_have_one_alias(tmp_path):
         raise AssertionError('Duplicate serial binding was accepted')
 
 
-def test_schema_v1_camera_fields_are_migrated_to_parameters(tmp_path):
+def test_unsupported_schema_version_is_rejected(tmp_path):
     config_path = tmp_path / 'cameras.yaml'
     config_path.write_text(yaml.safe_dump({
-        'schema_version': 1,
-        'revision': 2,
-        'cameras': {
-            'head': {
-                'enabled': True,
-                'serial_no': '1234',
-                'camera_name': 'camera_head',
-                'camera_namespace': '',
-                'parameters': {'enable_depth': True},
-            },
-        },
+        'schema_version': 2,
+        'revision': 0,
+        'cameras': {},
     }, sort_keys=False))
 
-    config = ConfigStore(str(config_path)).snapshot()
-
-    assert config['schema_version'] == 2
-    assert config['cameras']['head']['parameters']['serial_no'] == '1234'
-    assert config['cameras']['head']['parameters']['camera_name'] == 'camera_head'
-    assert 'serial_no' not in config['cameras']['head']
+    with pytest.raises(ConfigError, match='Unsupported schema_version'):
+        ConfigStore(str(config_path)).snapshot()
 
 
 def test_camera_name_must_be_unique_for_create_and_update(tmp_path):
@@ -75,7 +64,7 @@ def test_camera_name_must_be_unique_for_create_and_update(tmp_path):
 def test_duplicate_camera_name_in_manual_yaml_is_rejected(tmp_path):
     config_path = tmp_path / 'cameras.yaml'
     config_path.write_text(yaml.safe_dump({
-        'schema_version': 2,
+        'schema_version': 1,
         'revision': 0,
         'cameras': {
             'left': {'parameters': {'camera_name': 'camera_shared'}},

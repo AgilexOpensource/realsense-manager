@@ -88,7 +88,7 @@ Manager 默认使用：
 如果文件不存在，Manager 会自动创建：
 
 ```yaml
-schema_version: 2
+schema_version: 1
 revision: 0
 cameras: {}
 ```
@@ -96,7 +96,7 @@ cameras: {}
 完整示例：
 
 ```yaml
-schema_version: 2
+schema_version: 1
 revision: 5
 cameras:
   front:
@@ -126,7 +126,7 @@ cameras:
 
 | 字段 | 类型 | 含义 |
 |---|---|---|
-| `schema_version` | integer | 配置格式版本，当前版本为 `2` |
+| `schema_version` | integer | 配置格式版本，当前版本为 `1` |
 | `revision` | integer | 配置修订号，每次成功写入后加一 |
 | `cameras` | mapping | 以 alias 为键的相机配置集合 |
 
@@ -150,8 +150,6 @@ parameters:
 `camera_name` 不仅决定 ROS 节点名，也会被 RealSense 驱动用于生成 TF frame ID，例如 `camera_front_link` 和 `camera_front_depth_frame`。因此该字段必须作为参数传入驱动，不能只设置 launch 的节点名称。
 
 所有 alias 的 `camera_name` 必须全局唯一，即使它们位于不同 ROS namespace。原因是 TF frame ID 不受 ROS namespace 隔离，重复名称仍会产生 TF 冲突。Manager 会在创建、修改、通用参数写入和读取 YAML 时检查唯一性；managed multi-camera launch 也会在创建任何节点前拒绝重复名称。
-
-Manager 可以读取旧版 `schema_version: 1` 顶层字段，并在下一次成功修改配置时自动迁移到 `parameters`。
 
 序列号应保存为字符串，防止 YAML 将纯数字序列号转换为整数：
 
