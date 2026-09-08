@@ -42,6 +42,7 @@ if(BUILD_TESTING)
   find_package(ament_cmake_pytest REQUIRED)
   ament_add_pytest_test(test_config_store test/test_config_store.py)
   ament_add_pytest_test(test_device_enumerator test/test_device_enumerator.py)
+  ament_add_pytest_test(test_package_info test/test_package_info.py)
 endif()
 
 ament_package()

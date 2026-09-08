@@ -34,6 +34,7 @@ from .device_enumerator import (
     normalize_usb_path,
 )
 from .generic_parameter_services import GenericParameterServices
+from .package_info import installed_package_version
 
 
 DEFAULT_CONFIG_PATH = '~/.config/realsense_manager/cameras.yaml'
@@ -93,6 +94,11 @@ class ManagerCore:
             GenericParameterServices(self),
         ]
         self._configured = True
+        manager_version = installed_package_version('realsense_manager')
+        msgs_version = installed_package_version('realsense_manager_msgs')
+        self.node.get_logger().info(
+            f'RealSense Manager v{manager_version} '
+            f'(realsense_manager_msgs v{msgs_version})')
         self.node.get_logger().info(f'Using camera configuration: {self.store.path}')
 
     def cleanup(self) -> None:
