@@ -193,6 +193,13 @@ ros2 launch realsense_manager realsense_manager.launch.py \
   enumerate_timeout:=15.0
 ```
 
+启动日志会打印包版本，例如 `RealSense Manager v0.1.0 (realsense_manager_msgs v0.1.0)`。也可以用 ROS 指令查询已安装版本：
+
+```bash
+ros2 pkg xml realsense_manager -t version
+ros2 pkg xml realsense_manager_msgs -t version
+```
+
 ### Launch 参数
 
 | 参数 | 默认值 | 含义 |
