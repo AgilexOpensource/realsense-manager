@@ -85,7 +85,7 @@ configurable_parameters = [{'name': 'camera_name',                  'default': '
                            ]
 
 container_parameters = [{'name': 'container_name', 'default': 'realsense_container', 'description': 'unique component container node name'},
-                        {'name': 'intra_process_comms', 'default': 'false', 'description': 'enable intra-process communication'}]
+                        {'name': 'intra_process_comms', 'default': 'true', 'description': 'enable intra-process communication'}]
 
 
 def declare_configurable_parameters(parameters):
@@ -104,8 +104,8 @@ def yaml_to_dict(path_to_yaml):
 def launch_setup(context, params):
     config_file = LaunchConfiguration('config_file').perform(context)
     params_from_file = {} if config_file == "''" else yaml_to_dict(config_file)
-    params['serial_no'] = ParameterValue(
-        LaunchConfiguration('serial_no'), value_type=str)
+    # params['serial_no'] = ParameterValue(
+    #     LaunchConfiguration('serial_no'), value_type=str)
 
     output = LaunchConfiguration('output')
     if os.getenv('ROS_DISTRO') == 'foxy':
