@@ -1,4 +1,4 @@
-import importlib.util
+# import importlib.util
 import os
 
 import yaml
@@ -35,14 +35,14 @@ def load_config(path):
     return cameras
 
 
-def load_rs_launch(path):
-    spec = importlib.util.spec_from_file_location(
-        'realsense_manager_rs_launch', path)
-    if spec is None or spec.loader is None:
-        raise RuntimeError(f'Cannot load rs_launch.py from {path}')
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
+# def load_rs_launch(path):
+#     spec = importlib.util.spec_from_file_location(
+#         'realsense_manager_rs_launch', path)
+#     if spec is None or spec.loader is None:
+#         raise RuntimeError(f'Cannot load rs_launch.py from {path}')
+#     module = importlib.util.module_from_spec(spec)
+#     spec.loader.exec_module(module)
+#     return module
 
 
 def launch_argument_value(value):
@@ -57,10 +57,10 @@ def launch_setup(context):
     config_path = os.path.expanduser(LaunchConfiguration('config_file').perform(context))
     camera_share = get_package_share_directory('realsense_manager')
     rs_launch_path = os.path.join(camera_share, 'launch', 'rs_launch.py')
-    rs_launch = load_rs_launch(rs_launch_path)
-    valid_parameter_names = {
-        parameter['name'] for parameter in rs_launch.configurable_parameters
-    }
+    # rs_launch = load_rs_launch(rs_launch_path)
+    # valid_parameter_names = {
+    #     parameter['name'] for parameter in rs_launch.configurable_parameters
+    # }
     manager_version = installed_package_version('realsense_manager')
     actions = [LogInfo(
         msg=(
@@ -79,11 +79,11 @@ def launch_setup(context):
 
         camera_name = str(parameters.get('camera_name') or f'camera_{alias}')
         camera_namespace = str(parameters.get('camera_namespace') or '')
-        unknown_parameters = sorted(set(parameters) - valid_parameter_names)
-        if unknown_parameters:
-            raise RuntimeError(
-                f'Alias {alias} contains parameters not declared by rs_launch.py: '
-                f'{", ".join(unknown_parameters)}')
+        # unknown_parameters = sorted(set(parameters) - valid_parameter_names)
+        # if unknown_parameters:
+        #     raise RuntimeError(
+        #         f'Alias {alias} contains parameters not declared by rs_launch.py: '
+        #         f'{", ".join(unknown_parameters)}')
         launch_arguments = {
             name: launch_argument_value(value)
             for name, value in parameters.items()

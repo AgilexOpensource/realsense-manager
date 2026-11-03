@@ -99,6 +99,39 @@ configurable_parameters = [{'name': 'camera_name',                  'default': '
                            ]
 
 
+# Topic suffixes are relative to the node. launch_setup prefixes camera_name.
+# image_transport matches <camera_name>.<topic-with-dots>.enable_pub_plugins.
+image_transport_pub_plugins = {
+    'color.image_rect_raw.enable_pub_plugins': [
+        'image_transport/raw',
+        'image_transport/vaapi_compress',
+        # 'image_transport/camera_compress',
+    ],
+    # 'color.image_raw.enable_pub_plugins': [
+    #     'image_transport/raw',
+    #     'image_transport/vaapi_compress',
+    #     # 'image_transport/camera_compress',
+    # ],
+    'depth.image_rect_raw.enable_pub_plugins': [
+        'image_transport/raw',
+        # 'image_transport/vaapi_compress',
+        # 'image_transport/camera_compress',
+    ],
+    'aligned_depth_to_color.image_raw.enable_pub_plugins': [
+        'image_transport/raw',
+        'image_transport/vaapi_compress',
+        # 'image_transport/camera_compress',
+    ],
+}
+
+
+def image_transport_parameters(camera_name):
+    return {
+        f'{camera_name}.{name}': list(plugins)
+        for name, plugins in image_transport_pub_plugins.items()
+    }
+
+
 def declare_configurable_parameters(parameters):
     return [DeclareLaunchArgument(param['name'], default_value=param['default'], description=param['description']) for param in parameters]
 
@@ -124,9 +157,15 @@ def launch_setup(context, params):
 
     output = LaunchConfiguration('output')
     node_action = LifecycleNode if use_lifecycle_node else Node
-    log_message = (
-        'Launching as LifecycleNode' if use_lifecycle_node
-        else 'Launching as Normal ROS Node')
+    node_params = dict(params)
+    if use_lifecycle_node:
+        log_message = 'Launching as LifecycleNode'
+    else:
+        camera_name = LaunchConfiguration('camera_name').perform(context)
+        node_params.update(image_transport_parameters(camera_name))
+        log_message = (
+            'Launching as Normal ROS Node with image_transport whitelist '
+            f'for {camera_name}')
 
     if os.getenv('ROS_DISTRO') == 'foxy':
         output = context.perform_substitution(output)
@@ -138,7 +177,7 @@ def launch_setup(context, params):
             namespace=LaunchConfiguration('camera_namespace'),
             name=LaunchConfiguration('camera_name'),
             executable='realsense2_camera_node',
-            parameters=[params, params_from_file],
+            parameters=[node_params, params_from_file],
             output=output,
             arguments=[
                 '--ros-args', '--log-level', LaunchConfiguration('log_level')],
