@@ -55,7 +55,7 @@ def launch_argument_value(value):
 
 def launch_setup(context):
     config_path = os.path.expanduser(LaunchConfiguration('config_file').perform(context))
-    camera_share = get_package_share_directory('realsense2_camera')
+    camera_share = get_package_share_directory('realsense_manager')
     rs_launch_path = os.path.join(camera_share, 'launch', 'rs_launch.py')
     rs_launch = load_rs_launch(rs_launch_path)
     valid_parameter_names = {
@@ -64,8 +64,9 @@ def launch_setup(context):
     manager_version = installed_package_version('realsense_manager')
     actions = [LogInfo(
         msg=(
-            f'RealSense Manager v{manager_version}: '
-            f'loading managed cameras from {config_path}'))]
+            f'RealSense Manager v{manager_version}\n'
+            f'realsense_manager package: {camera_share}\n'
+            f'loading managed cameras from {config_path}\n'))]
     for alias, camera in load_config(config_path).items():
         if not camera.get('enabled', True):
             actions.append(LogInfo(msg=f'Skipping disabled camera alias: {alias}'))
