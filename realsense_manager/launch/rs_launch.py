@@ -119,7 +119,10 @@ image_transport_pub_plugins = {
     ],
     'aligned_depth_to_color.image_raw.enable_pub_plugins': [
         'image_transport/raw',
-        'image_transport/vaapi_compress',
+        'image_transport/depth_rvl_compress',
+        # 'image_transport/depth_png_compress',
+        # 'image_transport/compressedDepth',
+        # 'image_transport/vaapi_compress',
         # 'image_transport/camera_compress',
     ],
 }
